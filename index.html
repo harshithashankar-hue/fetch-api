@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Task 7 - Fetch Users</title>
+  <style>
+    body{font-family:Arial,Helvetica,sans-serif;background:#f4f4f4;margin:0;padding:20px}
+    h1{text-align:center;color:#333}
+    #users{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:15px;margin-top:20px}
+    .card{background:#fff;padding:15px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,0.15)}
+    .card h3{margin:0 0 8px;color:#0077cc}
+    button{display:block;margin:18px auto;padding:10px 14px;border:none;border-radius:6px;background:#0077cc;color:#fff;cursor:pointer}
+    button:hover{opacity:.95}
+    .error{text-align:center;color:#b00020;margin-top:16px}
+  </style>
+</head>
+<body>
+  <h1>Users List (Fetched from API)</h1>
+  <button id="reloadBtn">Reload Data</button>
+  <div id="users"></div>
+  <p id="error" class="error"></p>
+
+  <script>
+    async function fetchUsers() {
+      const usersDiv = document.getElementById('users');
+      const errorP = document.getElementById('error');
+      usersDiv.innerHTML = '';
+      errorP.textContent = '';
+
+      try {
+        const resp = await fetch('https://jsonplaceholder.typicode.com/users');
+        if (!resp.ok) throw new Error('HTTP status ' + resp.status);
+        const users = await resp.json();
+
+        users.forEach(u => {
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.innerHTML = `
+            <h3>${escapeHtml(u.name)}</h3>
+            <p><strong>Email:</strong> ${escapeHtml(u.email)}</p>
+            <p><strong>Address:</strong> ${escapeHtml(u.address.street)}, ${escapeHtml(u.address.city)}</p>
+          `;
+          usersDiv.appendChild(card);
+        });
+      } catch (err) {
+        errorP.textContent = 'Error fetching data: ' + err.message;
+      }
+    }
+
+    // simple escape to avoid accidental HTML injection
+    function escapeHtml(str = '') {
+      return String(str)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;');
+    }
+
+    document.getElementById('reloadBtn').addEventListener('click', fetchUsers);
+
+    // initial load
+    fetchUsers();
+  </script>
+</body>
+</html>
